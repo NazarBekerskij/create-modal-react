@@ -1,11 +1,7 @@
-import { Component } from "react";
-
-class Title extends Component{
-    render(){
-        return(
-            <h1>Додати Контакт</h1>
-        )
-    }
+function Title ({text}) {
+    return (
+        <h1>{text}</h1>
+    )
 }
 
 export default Title

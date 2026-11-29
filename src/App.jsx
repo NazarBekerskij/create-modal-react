@@ -1,86 +1,54 @@
-import './App.css'
-import { Component } from 'react'
+import "./App.css";
 
-import Title from './components/Title/Title'
-import Form from './components/Form/Form'
-import OpenForm from './components/OpenForm/OpenForm'
-import Contacts from './components/Contacts/Contacts'
-import { nanoid } from 'nanoid'
+import { useState, useEffect } from "react";
 
-class App extends Component {
-  state = {
-    isModal: false,
-    firstName: "",
-    secondName: "",
-    contacts: [],
+import OpenModal from "./components/OpenModal/OpenModal";
+import Title from "./components/Title/Title";
+import Modal from "./components/Modal/Modal";
+import ContactsList from "./components/ContactsList/ContactsList";
+
+function App() {
+
+  const [contacts, setContacts] = useState(() => (
+    JSON.parse(localStorage.getItem("contacts")) || []
+  ))
+
+  useEffect(() => {
+    localStorage.setItem("contacts", JSON.stringify(contacts))
+  }, [contacts])
+  
+  const handleAddContact = (newContact) => {
+    setContacts(prev => [...prev, newContact])
   }
 
-  handleChangeInput = (e) => {
-    const {name, value} = e.target
 
-    this.setState({
-      [name]: value
-    })
+  const [isModal, setIsModal] = useState(false)
+  
+  const handleToggleModal = () => {
+    setIsModal(prev => !prev)
   }
 
-  ToggleModal = () => {
-    this.setState((prev) => ({
-      isModal: !prev.isModal
-    }))
+
+  const handleDelete = (contactsId) => {
+    setContacts(prev => (
+      prev.filter(contact => contact.id !== contactsId)
+    ))
   }
 
-  handleSubmit = (e) => {
-    e.preventDefault()
-
-    const {firstName, secondName} = this.state
-
-    if(firstName.trim() === "" || secondName.trim() === ""){return;}
-
-    const newContact = {
-      id: nanoid(),
-      firstName,
-      secondName,
-    }
-
-    this.setState(prev => ({
-      contacts: [...prev.contacts, newContact],
-      firstName: "",
-      secondName: "",
-      isModal: false,
-    })) 
-  }
-
-  handleDelete = (contactsid) => {
-    this.setState((prev) => ({
-      contacts: prev.contacts.filter(contact => contact.id !== contactsid)
-    }))
-  }
-
-  render(){
-    const {isModal, firstName, secondName, contacts} = this.state
-    
-    return(
-      <div>
-        <Title/>
-        <OpenForm openModal={this.ToggleModal}/>
-        {isModal && (
-          <Form 
-          closeModal={this.ToggleModal}
-          firstName={firstName}
-          secondName={secondName}
-          onChange={this.handleChangeInput}
-          onSubmit={this.handleSubmit}
-          />
-        )}
-
-        <Contacts 
-        contacts={contacts}
-        onDelete={this.handleDelete}
+  return (
+    <div>
+      <Title text="Contacts" />
+      <OpenModal onOpen={handleToggleModal} text="Add contacts" />
+      {isModal && (
+        <Modal 
+        onAddContact={handleAddContact}
+        onClose={handleToggleModal}
         />
-      </div>
-    )
-  }
+      )}
+
+      <ContactsList contacts={contacts} onDelete={handleDelete}/>
+    </div>
+  );
 }
 
-
-export default App
+export default App;
