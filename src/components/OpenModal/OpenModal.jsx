@@ -1,6 +1,6 @@
-function OpenModal ({onOpen, text}) {
+function OpenModal ({openModal, text}) {
     return (
-        <button type="button" onClick={onOpen}>{text}</button>
+        <button type="button" onClick={openModal}>{text}</button>
     )
 }
 

@@ -1,55 +1,78 @@
-import styles from "./Modal.module.css";
 import { useState } from "react";
+import style from "./Modal.module.css";
 import { nanoid } from "nanoid";
 
-function Modal({onClose, onAddContact}) {
+function Modal({ closeModal, onAddContacts }) {
+  const [formData, setFormData] = useState({
+    firstName: "",
+    secondName: "",
+    tel: "",
+    email: "",
+  });
 
-    const [formData, setFormData] = useState({
-        firstName: "",
-        secondName: "",
-        tel: "",
-        email: "",
-    })
-
-    const handleChange = (e) => {
-        const {name, value} = e.target
-        setFormData((prev) => ({
-            ...prev,
-            [name]: value
-        }))
+  const handleBackDropClick = (e) => {
+    if (e.target === e.currentTarget) {
+      closeModal();
     }
+  };
 
-    const handleSubmit = (e) => {
-        e.preventDefault()
+  const handleChangeInput = (e) => {
+    const { name, value } = e.target;
 
-        const newContact = {
-            id: nanoid(),
-            ...formData
-        }
+    setFormData((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+  };
+  console.log(formData);
 
-        onAddContact(newContact)
+  const handleSubmit = (e) => {
+    e.preventDefault()
 
-        onClose()
-    } 
+    const newContacts = {
+        id: nanoid(),
+        ...formData
+    }
+    onAddContacts(newContacts)
+  }
+  
 
-    
   return (
-    <div className={styles.backdrop}>
-      <div className={styles.modal}>
-        <form onSubmit={handleSubmit} className={styles.form}>
-        <button type="button" onClick={onClose}>
+    <div className={style.backdrop} onClick={handleBackDropClick}>
+      <div className={style.modal}>
+        <form className={style.form}>
+          <button onClick={closeModal} type="button">
             x
-        </button>
-          <input type="text" value={formData.firstName} name="firstName" onChange={handleChange}/>
-          <input type="text" value={formData.secondName} name="secondName" onChange={handleChange}/>
-          <input type="tel" value={formData.tel} name="tel" onChange={handleChange}/>
-          <input type="email" value={formData.email} name="email" onChange={handleChange}/>
-            <button type="submit">Add Contacts</button>
+          </button>
+          <input
+            type="text"
+            name="firstName"
+            value={formData.firstName}
+            onChange={handleChangeInput}
+          />
+          <input
+            type="text"
+            name="secondName"
+            value={formData.secondName}
+            onChange={handleChangeInput}
+          />
+          <input
+            type="tel"
+            name="tel"
+            value={formData.tel}
+            onChange={handleChangeInput}
+          />
+          <input
+            type="email"
+            name="email"
+            value={formData.email}
+            onChange={handleChangeInput}
+          />
+          <button type="submit">Add</button>
         </form>
       </div>
     </div>
   );
 }
 
-
-export default Modal
+export default Modal;

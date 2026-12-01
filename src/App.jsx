@@ -1,52 +1,34 @@
 import "./App.css";
-
-import { useState, useEffect } from "react";
-
 import OpenModal from "./components/OpenModal/OpenModal";
+
+
+import { useState } from "react";
+
 import Title from "./components/Title/Title";
 import Modal from "./components/Modal/Modal";
-import ContactsList from "./components/ContactsList/ContactsList";
 
 function App() {
 
-  const [contacts, setContacts] = useState(() => (
-    JSON.parse(localStorage.getItem("contacts")) || []
-  ))
+ const [isModal, setIsModal] = useState(false)
 
-  useEffect(() => {
-    localStorage.setItem("contacts", JSON.stringify(contacts))
-  }, [contacts])
-  
-  const handleAddContact = (newContact) => {
-    setContacts(prev => [...prev, newContact])
-  }
+ const handleToggleModal = () => {
+  setIsModal(prev => !prev)
+ }
 
+ const [contact, setContact] = useState([])
 
-  const [isModal, setIsModal] = useState(false)
-  
-  const handleToggleModal = () => {
-    setIsModal(prev => !prev)
-  }
+ const onAddContacts = (newContacts) => {
+    setContact(prev => ([...prev, newContacts]),
+    handleToggleModal()
+ )
+}
 
-
-  const handleDelete = (contactsId) => {
-    setContacts(prev => (
-      prev.filter(contact => contact.id !== contactsId)
-    ))
-  }
 
   return (
     <div>
-      <Title text="Contacts" />
-      <OpenModal onOpen={handleToggleModal} text="Add contacts" />
-      {isModal && (
-        <Modal 
-        onAddContact={handleAddContact}
-        onClose={handleToggleModal}
-        />
-      )}
-
-      <ContactsList contacts={contacts} onDelete={handleDelete}/>
+      <Title text='Contacts'/>
+      <OpenModal openModal={handleToggleModal} text='Add Contacts'/>
+     {isModal && <Modal closeModal={handleToggleModal} onAddContacts={onAddContacts}/>}
     </div>
   );
 }
